@@ -162,12 +162,170 @@
     </div>
   </div>
 
-  <script>
+ <script>
     const SECTORS = [
-      "Уул уурхай", "Санхүү & НББ", "Ложистик & Тээвэр", "Худалдаа",
-      "Барилга", "Эрчим хүч", "Хууль & Гэрээ", "Маркетинг",
-      "Хүний нөөц", "IT & Автоматжуулалт", "Эрүүл мэнд", "Боловсрол",
-      "Аялал жуулчлал", "Хөдөө аж ахуй"
+      { key: "mining", mn: "Уул уурхай", en: "Mining", ru: "Горное дело" },
+      { key: "finance", mn: "Санхүү & НББ", en: "Finance & Accounting", ru: "Финансы и учёт" },
+      { key: "logistics", mn: "Ложистик & Тээвэр", en: "Logistics & Freight", ru: "Логистика и транспорт" },
+      { key: "trade", mn: "Худалдаа", en: "Trade", ru: "Торговля" },
+      { key: "construction", mn: "Барилга", en: "Construction", ru: "Строительство" },
+      { key: "energy", mn: "Эрчим хүч", en: "Energy", ru: "Энергетика" },
+      { key: "legal", mn: "Хууль & Гэрээ", en: "Legal & Contracts", ru: "Право и договоры" },
+      { key: "marketing", mn: "Маркетинг", en: "Marketing", ru: "Маркетинг" },
+      { key: "hr", mn: "Хүний нөөц", en: "Human Resources", ru: "HR и кадры" },
+      { key: "it", mn: "IT & Автоматжуулалт", en: "IT & Automation", ru: "IT и автоматизация" },
+      { key: "health", mn: "Эрүүл мэнд", en: "Healthcare", ru: "Здравоохранение" },
+      { key: "edu", mn: "Боловсрол", en: "Education", ru: "Образование" },
+      { key: "tourism", mn: "Аялал жуулчлал", en: "Tourism", ru: "Туризм" },
+      { key: "agri", mn: "Хөдөө аж ахуй", en: "Agriculture", ru: "Сельское хозяйство" }
     ];
+
+    const I18N = {
+      mn: {
+        sectorsTitle: "14 Салбар (Sectors)",
+        favorites: "★ Favorites",
+        jsonBackup: "JSON Backup",
+        restore: "Restore",
+        goalPlaceholder: "Зорилго / Даалгавар (жнь: Тендерийн санал, Кредитийн дүгнэлт)",
+        voice: "🎤 Voice",
+        build: "Prompt үүсгэх",
+        ab: "A/B Хувилбар",
+        save: "☆ Хадгалах",
+        copy: "Хуулах",
+        csv: "CSV Татах",
+        share: "QR / Share",
+        history: (n) => `Түүх: ${n} бичлэг`,
+        defaultGoal: "Ажлын төлөвлөгөө, эрсдэлийн үнэлгээ, алхамчилсан шийдэл гаргах",
+        copied: "Хуулагдлаа.",
+        proActive: "PRO ACTIVE",
+        trial: "FREE / TRIAL",
+        promptBody: (sector, lang, goal) =>
+          `[Sector: ${sector} | Lang: ${lang.toUpperCase()}]\nЗорилго: ${goal}\n1) Гол шаардлага ба хязгаарлалт\n2) Тооцоолол / KPI\n3) Хэрэгжүүлэх дараалал`,
+        abA: "A Хувилбар (Төвлөрсөн):",
+        abB: "B Хувилбар (Хурдан/Хэмнэлттэй):",
+        abSuffix: " — Зардал бууруулах хувилбар."
+      },
+      en: {
+        sectorsTitle: "14 Sectors",
+        favorites: "★ Favorites",
+        jsonBackup: "JSON Backup",
+        restore: "Restore",
+        goalPlaceholder: "Goal / Task (e.g., Tender proposal, Credit review)",
+        voice: "🎤 Voice",
+        build: "Build Prompt",
+        ab: "A/B Version",
+        save: "☆ Save",
+        copy: "Copy",
+        csv: "Export CSV",
+        share: "QR / Share",
+        history: (n) => `History: ${n} items`,
+        defaultGoal: "Create a work plan, risk assessment, and step-by-step execution",
+        copied: "Copied.",
+        proActive: "PRO ACTIVE",
+        trial: "FREE / TRIAL",
+        promptBody: (sector, lang, goal) =>
+          `[Sector: ${sector} | Lang: ${lang.toUpperCase()}]\nGoal: ${goal}\n1) Key requirements & constraints\n2) Calculations / KPIs\n3) Execution sequence`,
+        abA: "Version A (Comprehensive):",
+        abB: "Version B (Fast / Lean):",
+        abSuffix: " — Cost-optimized variant."
+      },
+      ru: {
+        sectorsTitle: "14 отраслей",
+        favorites: "★ Избранное",
+        jsonBackup: "JSON-бэкап",
+        restore: "Восстановить",
+        goalPlaceholder: "Цель / Задача (напр.: Тендерное предложение, Кредитный анализ)",
+        voice: "🎤 Голос",
+        build: "Создать промпт",
+        ab: "A/B Вариант",
+        save: "☆ Сохранить",
+        copy: "Копировать",
+        csv: "Скачать CSV",
+        share: "QR / Поделиться",
+        history: (n) => `История: ${n} записей`,
+        defaultGoal: "Составить план работ, оценку рисков и пошаговое решение",
+        copied: "Скопировано.",
+        proActive: "PRO АКТИВЕН",
+        trial: "FREE / TRIAL",
+        promptBody: (sector, lang, goal) =>
+          `[Sector: ${sector} | Lang: ${lang.toUpperCase()}]\nЦель: ${goal}\n1) Ключевые требования и ограничения\n2) Расчёты / KPI\n3) Порядок реализации`,
+        abA: "Вариант A (Детальный):",
+        abB: "Вариант B (Быстрый / Экономный):",
+        abSuffix: " — Вариант снижения затрат."
+      }
+    };
+
     const RTL_LANGS = new Set(["ar"]);
+
+    function safeLoadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, value) {
+      try { localStorage.setItem(key, value); } catch {}
+    }
+
     let state = {
+      sectorKey: SECTORS[0].key,
+      lang: "mn",
+      bilingual: false,
+      theme: "dark",
+      favorites: safeLoadJson("aihub_favs", []),
+      history: safeLoadJson("aihub_hist", []),
+      favOnly: false,
+      pro: safeLoadJson("aihub_pro_flag", false),
+      lastOutput: ""
+    };
+
+    const sectorList = document.getElementById("sectorList");
+    const outputBox = document.getElementById("outputBox");
+    const goalInput = document.getElementById("goalInput");
+    const langSelect = document.getElementById("langSelect");
+    const planBadge = document.getElementById("planBadge");
+
+    function t() {
+      return I18N[state.lang] || I18N.en;
+    }
+
+    function sectorLabel(item) {
+      return item[state.lang] || item.en;
+    }
+
+    function currentSectorObj() {
+      return SECTORS.find(s => s.key === state.sectorKey) || SECTORS[0];
+    }
+
+    function applyMeta() {
+      const dict = t();
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = RTL_LANGS.has(state.lang) ? "rtl" : "ltr";
+      document.documentElement.dataset.theme = state.theme;
+      langSelect.value = state.lang;
+
+      document.querySelector("aside strong").textContent = dict.sectorsTitle;
+      document.getElementById("favFilterBtn").textContent = dict.favorites;
+      document.getElementById("exportJsonBtn").textContent = dict.jsonBackup;
+      document.getElementById("importJsonBtn").textContent = dict.restore;
+      goalInput.placeholder = dict.goalPlaceholder;
+      document.getElementById("voiceBtn").textContent = dict.voice;
+      document.getElementById("buildBtn").textContent = dict.build;
+      document.getElementById("abBtn").textContent = dict.ab;
+      document.getElementById("favBtn").textContent = dict.save;
+      document.getElementById("copyBtn").textContent = dict.copy;
+      document.getElementById("csvBtn").textContent = dict.csv;
+      document.getElementById("shareBtn").textContent = dict.share;
+
+      document.getElementById("bilingualBtn").textContent = "Bilingual: " + (state.bilingual ? "ON" : "OFF");
+      planBadge.textContent = state.pro ? dict.proActive : dict.trial;
+      document.getElementById("historySummary").textContent = dict.history(state.history.length);
+    }
+
+    function renderSectors() {
+      sectorList.innerHTML = "";
+      const list = state.favOnly
+        ? SECTORS.filte
